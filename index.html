@@ -66,14 +66,13 @@
     border:1.5px solid var(--border); border-radius:999px; padding:7px 12px; background:var(--pink-bg);
   }
   .search-box input{border:none; outline:none; background:transparent; font-size:15px; width:100%; min-width:0; font-family:inherit; color:var(--text);}
-  .chip-row{display:flex; gap:6px; overflow-x:auto; padding:10px 2px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
-  .chip-row::-webkit-scrollbar{display:none;}
+  .chip-row{display:flex; flex-wrap:wrap; justify-content:flex-start; gap:6px; padding:10px 0 2px;}
   .chip{
     flex-shrink:0; white-space:nowrap; border:1.5px solid var(--border); background:#fff; color:var(--text);
     border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:700;
   }
   .chip.active{background:var(--pink); border-color:var(--pink); color:#fff;}
-  .filter-actions{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+  .filter-actions{display:flex; justify-content:flex-start; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;}
   .toggle-chip{
     flex-shrink:0; white-space:nowrap; border:1.5px solid var(--border); background:#fff; color:var(--text);
     border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:700;
