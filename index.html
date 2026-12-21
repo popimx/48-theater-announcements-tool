@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公式発表のお知らせ</title>
+<meta name="description" content="48グループ劇場公演の公式発表（スケジュール・出演メンバー・休演）のお知らせ一覧">
+<meta name="theme-color" content="#ff5a8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="公式発表">
+<link rel="alternate" type="application/rss+xml" title="公式発表のお知らせ" href="feed.xml">
+<script src="config.js"></script>
+<style>
+  :root{
+    --pink:#ff5a8a; --pink-dark:#e8437a; --pink-soft:#ffe3ec; --pink-bg:#fff5f8;
+    --text:#3a2b31; --muted:#9a7d88; --border:#f6cfdc; --card:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    background:var(--pink-bg); color:var(--text); font-size:15px; line-height:1.6;
+  }
+  button{font-family:inherit; cursor:pointer; white-space:nowrap;}
+  .wrap{max-width:760px; margin:0 auto; padding:0 12px calc(28px + env(safe-area-inset-bottom));}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg,#ff7ba3,#ff5a8a); color:#fff;
+    padding:calc(12px + env(safe-area-inset-top)) 12px 12px;
+    box-shadow:0 2px 10px rgba(232,67,122,.25);
+  }
+  .header-inner{max-width:760px; margin:0 auto;}
+  .header-row{display:flex; align-items:center; gap:8px;}
+  h1{font-size:19px; margin:0; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .unread-badge{
+    background:#fff; color:var(--pink-dark); font-weight:700; font-size:12px;
+    border-radius:999px; padding:2px 10px; white-space:nowrap; flex-shrink:0;
+  }
+  .header-sub{display:flex; align-items:center; gap:10px; margin-top:4px; font-size:12px; color:#ffe3ec;}
+  .header-sub .spacer{flex:1;}
+  .header-btn{
+    background:rgba(255,255,255,.22); color:#fff; border:1px solid rgba(255,255,255,.55);
+    border-radius:999px; padding:5px 12px; font-size:13px; font-weight:700; flex-shrink:0;
+  }
+  .header-btn:active{background:rgba(255,255,255,.4);}
+
+  /* ---------- banners / notes ---------- */
+  .ios-guide{
+    display:none; margin-top:12px; background:#fff; border:1.5px solid var(--border);
+    border-radius:14px; padding:10px 14px; font-size:13.5px;
+  }
+  .ios-guide.show{display:block;}
+  .ios-guide b{color:var(--pink-dark);}
+
+  /* ---------- filters ---------- */
+  .filters{margin-top:12px; background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:10px 12px 12px;}
+  .search-row{display:flex; gap:8px; align-items:center;}
+  .search-box{
+    flex:1; min-width:0; display:flex; align-items:center; gap:6px;
+    border:1.5px solid var(--border); border-radius:999px; padding:7px 12px; background:var(--pink-bg);
+  }
+  .search-box input{border:none; outline:none; background:transparent; font-size:15px; width:100%; min-width:0; font-family:inherit; color:var(--text);}
+  .chip-row{display:flex; gap:6px; overflow-x:auto; padding:10px 2px 2px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{
+    flex-shrink:0; white-space:nowrap; border:1.5px solid var(--border); background:#fff; color:var(--text);
+    border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:700;
+  }
+  .chip.active{background:var(--pink); border-color:var(--pink); color:#fff;}
+  .filter-actions{display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+  .toggle-chip{
+    flex-shrink:0; white-space:nowrap; border:1.5px solid var(--border); background:#fff; color:var(--text);
+    border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:700;
+  }
+  .toggle-chip.active{background:var(--pink-soft); border-color:var(--pink); color:var(--pink-dark);}
+  .plain-btn{
+    flex-shrink:0; white-space:nowrap; border:1.5px solid var(--border); background:#fff; color:var(--pink-dark);
+    border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:700;
+  }
+  .result-count{margin-left:auto; font-size:12.5px; color:var(--muted); white-space:nowrap;}
+
+  /* ---------- list ---------- */
+  .list{margin-top:12px; display:flex; flex-direction:column; gap:10px;}
+  .item{
+    background:var(--card); border:1.5px solid var(--border); border-radius:16px;
+    padding:12px 14px; cursor:pointer; text-align:left; width:100%; color:var(--text);
+  }
+  .item:active{background:var(--pink-bg);}
+  .item.read{opacity:.62;}
+  .item-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .unread-dot{width:9px; height:9px; border-radius:50%; background:var(--pink); flex-shrink:0;}
+  .item.read .unread-dot{background:transparent;}
+  .badge{
+    font-size:11.5px; font-weight:700; color:#fff; border-radius:999px; padding:1.5px 9px;
+    white-space:nowrap; flex-shrink:0; line-height:1.5;
+  }
+  .badge-cat{background:var(--pink-soft); color:var(--pink-dark);}
+  .item-date{margin-left:auto; font-size:12.5px; color:var(--muted); white-space:nowrap; flex-shrink:0;}
+  .item-title{margin-top:6px; font-size:15.5px; font-weight:700; line-height:1.5; white-space:normal; word-break:break-word;}
+  .item-source{margin-top:3px; font-size:12px; color:var(--muted);}
+  .empty,.loading,.error-box{
+    margin-top:24px; text-align:center; color:var(--muted); font-size:14.5px;
+    background:var(--card); border:1.5px dashed var(--border); border-radius:16px; padding:28px 16px;
+  }
+  .error-box .plain-btn{margin-top:12px;}
+
+  /* ---------- detail ---------- */
+  #detailView{display:none; margin-top:12px;}
+  #detailView.show{display:block;}
+  .back-btn{
+    background:#fff; border:1.5px solid var(--border); color:var(--pink-dark); font-weight:700;
+    border-radius:999px; padding:7px 16px; font-size:14px; margin-bottom:12px;
+  }
+  .detail-card{background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:18px 16px;}
+  .detail-title{font-size:18px; font-weight:800; line-height:1.55; margin:10px 0 0; word-break:break-word;}
+  .detail-meta{margin-top:6px; font-size:13px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap;}
+  .detail-body{
+    margin-top:16px; white-space:pre-wrap; word-break:break-word;
+    font-size:15px; line-height:1.85;
+  }
+  .detail-url{
+    margin-top:22px; padding-top:14px; border-top:1.5px dashed var(--border);
+    word-break:break-all; font-size:13.5px;
+  }
+  .detail-url a{color:var(--pink-dark);}
+
+  /* ---------- notification settings ---------- */
+  #notifyPanel{display:none; margin-top:12px; background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:14px 16px;}
+  #notifyPanel.show{display:block;}
+  #notifyPanel h2{font-size:16px; margin:0 0 4px;}
+  .notify-note{font-size:13px; color:var(--muted); margin:0 0 10px;}
+  .notify-status{font-size:13.5px; font-weight:700; color:var(--pink-dark); margin:8px 0;}
+  .subscribe-btn{
+    background:var(--pink); color:#fff; border:none; border-radius:999px;
+    padding:10px 22px; font-size:15px; font-weight:800; box-shadow:0 3px 10px rgba(255,90,138,.35);
+  }
+  .subscribe-btn:disabled{background:#f3b8ca; box-shadow:none; cursor:default;}
+  .setting-group{margin-top:14px;}
+  .setting-group h3{font-size:13px; color:var(--muted); margin:0 0 6px;}
+  .setting-row{
+    display:flex; align-items:center; gap:10px; padding:7px 0;
+    border-bottom:1px solid #fbe7ee; font-size:14.5px;
+  }
+  .setting-row:last-child{border-bottom:none;}
+  .setting-row .label{flex:1; min-width:0;}
+  .switch{position:relative; width:50px; height:29px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0; position:absolute;}
+  .switch .track{
+    position:absolute; inset:0; background:#e8d5dc; border-radius:999px; transition:.2s; cursor:pointer;
+  }
+  .switch .track::before{
+    content:""; position:absolute; width:23px; height:23px; border-radius:50%; background:#fff;
+    top:3px; left:3px; transition:.2s; box-shadow:0 1px 4px rgba(0,0,0,.2);
+  }
+  .switch input:checked + .track{background:var(--pink);}
+  .switch input:checked + .track::before{transform:translateX(21px);}
+  .settings-disabled{opacity:.45; pointer-events:none;}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:26px; text-align:center; font-size:12.5px; color:var(--muted); line-height:1.9;}
+  footer a{color:var(--pink-dark); font-weight:700; text-decoration:none; white-space:nowrap;}
+  .ngt-note{font-size:11.5px; color:#c09aa7; margin-top:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-row">
+      <h1>公式発表のお知らせ</h1>
+      <span class="unread-badge" id="unreadBadge" style="display:none"></span>
+      <button type="button" class="header-btn" id="notifyToggleBtn">通知設定</button>
+    </div>
+    <div class="header-sub">
+      <span id="lastChecked">最終確認 --:--</span>
+      <span class="spacer"></span>
+      <span>48グループ劇場公演</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="ios-guide" id="iosGuide">
+    <b>ホーム画面に追加してから開くと通知を受け取れます。</b><br>
+    Safariの共有ボタンから「ホーム画面に追加」して、そのアイコンから開いてください。
+  </div>
+
+  <!-- 通知設定 -->
+  <section id="notifyPanel" aria-label="通知設定">
+    <h2>通知設定</h2>
+    <p class="notify-note">新しい公式発表があったときに通知します。受け取るグループと種類を選べます。</p>
+    <div class="notify-status" id="notifyStatus"></div>
+    <button type="button" class="subscribe-btn" id="subscribeBtn">通知を受け取る</button>
+
+    <div id="notifySettings">
+      <div class="setting-group">
+        <div class="setting-row">
+          <span class="label"><b>通知全体</b></span>
+          <label class="switch"><input type="checkbox" id="notifyEnabled"><span class="track"></span></label>
+        </div>
+      </div>
+      <div id="notifyDetailSettings">
+        <div class="setting-group">
+          <h3>グループ</h3>
+          <div id="notifyGroups"></div>
+        </div>
+        <div class="setting-group">
+          <h3>種類</h3>
+          <div id="notifyCategories"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 一覧 -->
+  <main id="listView">
+    <section class="filters" aria-label="絞り込み">
+      <div class="search-row">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="searchInput" placeholder="タイトル・本文で検索" autocomplete="off">
+        </div>
+      </div>
+      <div class="chip-row" id="groupChips" aria-label="グループで絞り込み"></div>
+      <div class="chip-row" id="categoryChips" aria-label="種類で絞り込み"></div>
+      <div class="filter-actions">
+        <button type="button" class="toggle-chip" id="unreadOnlyBtn">未読のみ</button>
+        <button type="button" class="plain-btn" id="markAllReadBtn">すべて既読にする</button>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+    </section>
+
+    <div class="list" id="list"></div>
+    <div class="loading" id="loadingBox">読み込み中…</div>
+    <div class="empty" id="emptyBox" style="display:none">該当する発表はありません。</div>
+    <div class="error-box" id="errorBox" style="display:none">
+      <div>発表を読み込めませんでした。時間をおいてもう一度お試しください。</div>
+      <button type="button" class="plain-btn" id="retryBtn">もう一度読み込む</button>
+    </div>
+  </main>
+
+  <!-- 詳細 -->
+  <main id="detailView" aria-label="発表の詳細">
+    <button type="button" class="back-btn" id="backBtn">← 一覧に戻る</button>
+    <article class="detail-card" id="detailCard"></article>
+  </main>
+
+  <footer>
+    <a href="feed.xml">RSS（feed.xml）</a>
+    <div class="ngt-note">NGT48は公式サイトの都合でboosty経由で取得しています。取得元が止まると更新も止まります</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ================= 定数 ================= */
+var GROUPS = ["AKB48", "SKE48", "NMB48", "HKT48", "NGT48", "STU48"];
+var GROUP_COLORS = {
+  "AKB48": "#ff5a8a", "SKE48": "#f39c12", "NMB48": "#a9743f",
+  "HKT48": "#444444", "NGT48": "#e03a3a", "STU48": "#4aa8d8"
+};
+var CATEGORIES = [
+  { key: "schedule", label: "スケジュール" },
+  { key: "members", label: "出演メンバー" },
+  { key: "absence", label: "休演" }
+];
+var READ_KEY = "announcements.readIds.v1";
+var NOTIFY_KEY = "announcements.notifySettings.v1";
+var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+/* ================= 状態 ================= */
+var allItems = [];
+var readIds = loadReadIds();
+var filterGroup = "all";
+var filterCategory = "all";
+var searchText = "";
+var unreadOnly = false;
+var notifySettings = loadNotifySettings();
+var currentSubscription = null;
+
+/* ================= DOM ================= */
+function $(id) { return document.getElementById(id); }
+var listEl = $("list"), loadingBox = $("loadingBox"), emptyBox = $("emptyBox"), errorBox = $("errorBox");
+
+/* ================= 既読（localStorage） ================= */
+function loadReadIds() {
+  try {
+    var raw = localStorage.getItem(READ_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    var set = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { set[String(id)] = true; });
+    return set;
+  } catch (e) { return {}; }
+}
+function saveReadIds() {
+  try { localStorage.setItem(READ_KEY, JSON.stringify(Object.keys(readIds))); } catch (e) {}
+}
+function markRead(id) {
+  if (!readIds[String(id)]) { readIds[String(id)] = true; saveReadIds(); }
+}
+function isRead(item) { return !!readIds[String(item.id)]; }
+function unreadCount() {
+  return allItems.filter(function (item) { return !isRead(item); }).length;
+}
+
+/* ================= 日時表示（日本時間） ================= */
+function jstParts(date) {
+  var fmt = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric",
+    hour: "numeric", minute: "2-digit", hour12: false, weekday: "short"
+  });
+  var parts = {};
+  fmt.formatToParts(date).forEach(function (p) { parts[p.type] = p.value; });
+  // weekday は "月" のような1文字が返る
+  parts.weekdayChar = (parts.weekday || "").charAt(0);
+  if (parts.hour === "24") parts.hour = "0";
+  return parts;
+}
+function formatPublished(item) {
+  var d = new Date(item.publishedAt);
+  if (isNaN(d.getTime())) return "";
+  var p = jstParts(d);
+  var dateStr = Number(p.month) + "/" + Number(p.day) + "(" + p.weekdayChar + ")";
+  if (item.publishedHasTime) {
+    var hh = String(Number(p.hour));
+    var mm = String(p.minute).padStart(2, "0");
+    return dateStr + " " + hh + ":" + mm;
+  }
+  return dateStr;
+}
+function formatLastChecked(iso) {
+  if (!iso) return "最終確認 --:--";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "最終確認 --:--";
+  var p = jstParts(d);
+  var hh = String(Number(p.hour));
+  var mm = String(Math.floor(Number(p.minute) / 5) * 5).padStart(2, "0");
+  return "最終確認 " + hh + ":" + mm;
+}
+
+/* ================= バッジ ================= */
+function categoryLabel(key) {
+  for (var i = 0; i < CATEGORIES.length; i++) {
+    if (CATEGORIES[i].key === key) return CATEGORIES[i].label;
+  }
+  return key || "";
+}
+function makeBadge(text, bg, isCat) {
+  var span = document.createElement("span");
+  span.className = "badge" + (isCat ? " badge-cat" : "");
+  if (bg) span.style.background = bg;
+  span.textContent = text;
+  return span;
+}
+function groupBadge(group) { return makeBadge(group, GROUP_COLORS[group] || "#ff5a8a", false); }
+function categoryBadge(key) { return makeBadge(categoryLabel(key), null, true); }
+
+/* ================= 一覧 ================= */
+function filteredItems() {
+  var q = searchText.trim().toLowerCase();
+  return allItems.filter(function (item) {
+    if (filterGroup !== "all" && item.group !== filterGroup) return false;
+    if (filterCategory !== "all" && item.category !== filterCategory) return false;
+    if (unreadOnly && isRead(item)) return false;
+    if (q) {
+      var hay = [item.title, item.body, item.group, item.sourceLabel, categoryLabel(item.category)]
+        .join("\n").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function renderList() {
+  var items = filteredItems();
+  listEl.innerHTML = "";
+  items.forEach(function (item) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "item" + (isRead(item) ? " read" : "");
+
+    var top = document.createElement("div");
+    top.className = "item-top";
+    var dot = document.createElement("span");
+    dot.className = "unread-dot";
+    top.appendChild(dot);
+    top.appendChild(groupBadge(item.group));
+    top.appendChild(categoryBadge(item.category));
+    var date = document.createElement("span");
+    date.className = "item-date";
+    date.textContent = formatPublished(item);
+    top.appendChild(date);
+    btn.appendChild(top);
+
+    var title = document.createElement("div");
+    title.className = "item-title";
+    title.textContent = item.title || "";
+    btn.appendChild(title);
+
+    if (item.sourceLabel) {
+      var src = document.createElement("div");
+      src.className = "item-source";
+      src.textContent = item.sourceLabel;
+      btn.appendChild(src);
+    }
+
+    btn.addEventListener("click", function () { openDetail(item.id, true); });
+    listEl.appendChild(btn);
+  });
+
+  emptyBox.style.display = items.length === 0 ? "block" : "none";
+  $("resultCount").textContent = items.length + "件";
+  updateUnreadBadge();
+}
+
+function updateUnreadBadge() {
+  var n = unreadCount();
+  var badge = $("unreadBadge");
+  if (n > 0) {
+    badge.textContent = "未読 " + n + "件";
+    badge.style.display = "";
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+/* ================= 詳細 ================= */
+function findItem(id) {
+  for (var i = 0; i < allItems.length; i++) {
+    if (String(allItems[i].id) === String(id)) return allItems[i];
+  }
+  return null;
+}
+
+function openDetail(id, pushHash) {
+  var item = findItem(id);
+  if (!item) return false;
+  markRead(item.id);
+
+  var card = $("detailCard");
+  card.innerHTML = "";
+
+  var top = document.createElement("div");
+  top.className = "item-top";
+  top.appendChild(groupBadge(item.group));
+  top.appendChild(categoryBadge(item.category));
+  card.appendChild(top);
+
+  var title = document.createElement("h2");
+  title.className = "detail-title";
+  title.textContent = item.title || "";
+  card.appendChild(title);
+
+  var meta = document.createElement("div");
+  meta.className = "detail-meta";
+  var date = document.createElement("span");
+  date.textContent = formatPublished(item);
+  meta.appendChild(date);
+  if (item.sourceLabel) {
+    var src = document.createElement("span");
+    src.textContent = item.sourceLabel;
+    meta.appendChild(src);
+  }
+  card.appendChild(meta);
+
+  var body = document.createElement("div");
+  body.className = "detail-body";
+  body.textContent = item.body || "";
+  card.appendChild(body);
+
+  if (item.url) {
+    var urlBox = document.createElement("div");
+    urlBox.className = "detail-url";
+    var a = document.createElement("a");
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = item.url;
+    urlBox.appendChild(a);
+    card.appendChild(urlBox);
+  }
+
+  $("listView").style.display = "none";
+  $("detailView").className = "show";
+  window.scrollTo(0, 0);
+  updateUnreadBadge();
+
+  if (pushHash) {
+    var hash = "#id=" + encodeURIComponent(item.id);
+    if (location.hash !== hash) history.pushState(null, "", hash);
+  }
+  return true;
+}
+
+function showList() {
+  $("detailView").className = "";
+  $("listView").style.display = "";
+  renderList();
+}
+
+function handleHash() {
+  var m = location.hash.match(/^#id=(.+)$/);
+  if (m) {
+    var id = decodeURIComponent(m[1]);
+    if (openDetail(id, false)) return;
+    // データ未読み込み／該当なしのときは一覧のまま（読み込み後に再判定）
+    showList();
+  } else {
+    showList();
+  }
+}
+
+$("backBtn").addEventListener("click", function () {
+  history.pushState(null, "", location.pathname + location.search);
+  showList();
+});
+window.addEventListener("hashchange", handleHash);
+window.addEventListener("popstate", handleHash);
+
+/* ================= 絞り込みUI ================= */
+function buildChips(containerId, options, getValue, setValue) {
+  var box = $(containerId);
+  box.innerHTML = "";
+  options.forEach(function (opt) {
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (getValue() === opt.value ? " active" : "");
+    chip.textContent = opt.label;
+    chip.addEventListener("click", function () {
+      setValue(opt.value);
+      Array.prototype.forEach.call(box.children, function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      renderList();
+    });
+    box.appendChild(chip);
+  });
+}
+
+buildChips("groupChips",
+  [{ value: "all", label: "すべて" }].concat(GROUPS.map(function (g) { return { value: g, label: g }; })),
+  function () { return filterGroup; },
+  function (v) { filterGroup = v; });
+
+buildChips("categoryChips",
+  [{ value: "all", label: "すべて" }].concat(CATEGORIES.map(function (c) { return { value: c.key, label: c.label }; })),
+  function () { return filterCategory; },
+  function (v) { filterCategory = v; });
+
+$("searchInput").addEventListener("input", function (e) {
+  searchText = e.target.value;
+  renderList();
+});
+
+$("unreadOnlyBtn").addEventListener("click", function () {
+  unreadOnly = !unreadOnly;
+  this.classList.toggle("active", unreadOnly);
+  renderList();
+});
+
+$("markAllReadBtn").addEventListener("click", function () {
+  allItems.forEach(function (item) { readIds[String(item.id)] = true; });
+  saveReadIds();
+  renderList();
+});
+
+/* ================= 通知設定 ================= */
+function defaultNotifySettings() {
+  var groups = {}, categories = {};
+  GROUPS.forEach(function (g) { groups[g] = true; });
+  CATEGORIES.forEach(function (c) { categories[c.key] = true; });
+  return { enabled: true, groups: groups, categories: categories };
+}
+function loadNotifySettings() {
+  var base = defaultNotifySettings();
+  try {
+    var raw = localStorage.getItem(NOTIFY_KEY);
+    if (!raw) return base;
+    var saved = JSON.parse(raw);
+    if (typeof saved.enabled === "boolean") base.enabled = saved.enabled;
+    GROUPS.forEach(function (g) {
+      if (saved.groups && typeof saved.groups[g] === "boolean") base.groups[g] = saved.groups[g];
+    });
+    CATEGORIES.forEach(function (c) {
+      if (saved.categories && typeof saved.categories[c.key] === "boolean") base.categories[c.key] = saved.categories[c.key];
+    });
+    return base;
+  } catch (e) { return base; }
+}
+function saveNotifySettings() {
+  try { localStorage.setItem(NOTIFY_KEY, JSON.stringify(notifySettings)); } catch (e) {}
+}
+
+function pushConfig() {
+  var cfg = window.PUSH_CONFIG || {};
+  return {
+    workerUrl: (cfg.workerUrl || "").replace(/\/+$/, ""),
+    vapidPublicKey: cfg.vapidPublicKey || ""
+  };
+}
+function pushConfigured() {
+  var cfg = pushConfig();
+  return !!(cfg.workerUrl && cfg.vapidPublicKey);
+}
+
+function urlBase64ToUint8Array(base64String) {
+  var padding = "=".repeat((4 - base64String.length % 4) % 4);
+  var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  var raw = atob(base64);
+  var output = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+  return output;
+}
+
+function setNotifyStatus(text) { $("notifyStatus").textContent = text; }
+
+function refreshNotifyUI() {
+  $("notifyEnabled").checked = notifySettings.enabled;
+  $("notifyDetailSettings").className = notifySettings.enabled ? "" : "settings-disabled";
+  GROUPS.forEach(function (g) {
+    var el = $("notifyGroup-" + g);
+    if (el) el.checked = !!notifySettings.groups[g];
+  });
+  CATEGORIES.forEach(function (c) {
+    var el = $("notifyCategory-" + c.key);
+    if (el) el.checked = !!notifySettings.categories[c.key];
+  });
+
+  var btn = $("subscribeBtn");
+  if (!pushConfigured()) {
+    setNotifyStatus("通知は準備中です");
+    btn.disabled = true;
+    btn.textContent = "通知を受け取る";
+    return;
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    setNotifyStatus("このブラウザでは通知を受け取れません");
+    btn.disabled = true;
+    return;
+  }
+  if (Notification.permission === "denied") {
+    setNotifyStatus("通知がブロックされています。ブラウザの設定から許可してください");
+    btn.disabled = true;
+    btn.textContent = "通知を受け取る";
+    return;
+  }
+  btn.disabled = false;
+  if (currentSubscription && notifySettings.enabled) {
+    setNotifyStatus("通知はオンです");
+    btn.textContent = "通知設定を保存する";
+  } else {
+    setNotifyStatus("");
+    btn.textContent = "通知を受け取る";
+  }
+}
+
+function buildNotifyRows() {
+  var groupBox = $("notifyGroups");
+  GROUPS.forEach(function (g) {
+    var row = document.createElement("div");
+    row.className = "setting-row";
+    var label = document.createElement("span");
+    label.className = "label";
+    label.appendChild(groupBadge(g));
+    row.appendChild(label);
+    var sw = document.createElement("label");
+    sw.className = "switch";
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = "notifyGroup-" + g;
+    input.checked = !!notifySettings.groups[g];
+    input.addEventListener("change", function () {
+      notifySettings.groups[g] = input.checked;
+      onNotifySettingsChanged();
+    });
+    var track = document.createElement("span");
+    track.className = "track";
+    sw.appendChild(input);
+    sw.appendChild(track);
+    row.appendChild(sw);
+    groupBox.appendChild(row);
+  });
+
+  var catBox = $("notifyCategories");
+  CATEGORIES.forEach(function (c) {
+    var row = document.createElement("div");
+    row.className = "setting-row";
+    var label = document.createElement("span");
+    label.className = "label";
+    label.textContent = c.label;
+    row.appendChild(label);
+    var sw = document.createElement("label");
+    sw.className = "switch";
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.id = "notifyCategory-" + c.key;
+    input.checked = !!notifySettings.categories[c.key];
+    input.addEventListener("change", function () {
+      notifySettings.categories[c.key] = input.checked;
+      onNotifySettingsChanged();
+    });
+    var track = document.createElement("span");
+    track.className = "track";
+    sw.appendChild(input);
+    sw.appendChild(track);
+    row.appendChild(sw);
+    catBox.appendChild(row);
+  });
+
+  $("notifyEnabled").addEventListener("change", function () {
+    notifySettings.enabled = this.checked;
+    onNotifySettingsChanged();
+  });
+}
+
+function postToWorker(path, payload) {
+  var cfg = pushConfig();
+  return fetch(cfg.workerUrl + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function (res) {
+    if (!res.ok) throw new Error("worker responded " + res.status);
+    return res;
+  });
+}
+
+function sendSubscriptionToWorker() {
+  if (!currentSubscription) return Promise.resolve();
+  return postToWorker("/subscribe", {
+    subscription: currentSubscription.toJSON(),
+    groups: Object.keys(notifySettings.groups).filter(function (g) { return notifySettings.groups[g]; }),
+    categories: Object.keys(notifySettings.categories).filter(function (c) { return notifySettings.categories[c]; })
+  });
+}
+
+function unsubscribePush() {
+  if (!currentSubscription) return Promise.resolve();
+  var endpoint = currentSubscription.endpoint;
+  var sub = currentSubscription;
+  currentSubscription = null;
+  return postToWorker("/unsubscribe", { endpoint: endpoint, subscription: sub.toJSON() })
+    .catch(function () { /* サーバー側の解除に失敗しても端末側は解除する */ })
+    .then(function () { return sub.unsubscribe(); })
+    .catch(function () {});
+}
+
+function onNotifySettingsChanged() {
+  saveNotifySettings();
+  refreshNotifyUI();
+  if (!pushConfigured()) return;
+  if (!notifySettings.enabled) {
+    // 全体オフ → 購読解除
+    unsubscribePush().then(refreshNotifyUI);
+  } else if (currentSubscription) {
+    // 設定変更 → 再POST
+    sendSubscriptionToWorker().catch(function () {
+      setNotifyStatus("設定の保存に失敗しました。時間をおいてもう一度お試しください");
+    });
+  }
+}
+
+function subscribePush() {
+  var cfg = pushConfig();
+  if (!pushConfigured()) { setNotifyStatus("通知は準備中です"); return; }
+  var btn = $("subscribeBtn");
+  btn.disabled = true;
+  setNotifyStatus("通知の許可を確認しています…");
+
+  Notification.requestPermission()
+    .then(function (permission) {
+      if (permission !== "granted") throw new Error("permission-denied");
+      return navigator.serviceWorker.ready;
+    })
+    .then(function (registration) {
+      return registration.pushManager.getSubscription().then(function (existing) {
+        if (existing) return existing;
+        return registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(cfg.vapidPublicKey)
+        });
+      });
+    })
+    .then(function (subscription) {
+      currentSubscription = subscription;
+      if (!notifySettings.enabled) {
+        notifySettings.enabled = true;
+        saveNotifySettings();
+      }
+      return sendSubscriptionToWorker();
+    })
+    .then(function () {
+      refreshNotifyUI();
+      setNotifyStatus("通知はオンです");
+    })
+    .catch(function (err) {
+      refreshNotifyUI();
+      if (err && err.message === "permission-denied") {
+        setNotifyStatus("通知が許可されませんでした");
+      } else {
+        setNotifyStatus("通知の登録に失敗しました。時間をおいてもう一度お試しください");
+      }
+    });
+}
+
+$("subscribeBtn").addEventListener("click", subscribePush);
+$("notifyToggleBtn").addEventListener("click", function () {
+  $("notifyPanel").classList.toggle("show");
+});
+
+/* ================= iOS案内 ================= */
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+}
+if (isIOS() && !isStandalone()) {
+  $("iosGuide").classList.add("show");
+}
+
+/* ================= 読み込み ================= */
+function loadAnnouncements() {
+  loadingBox.style.display = "block";
+  errorBox.style.display = "none";
+  return fetch("announcements.json", { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      var items = (data && Array.isArray(data.items)) ? data.items.slice() : [];
+      items.sort(function (a, b) {
+        return new Date(b.publishedAt) - new Date(a.publishedAt);
+      });
+      allItems = items;
+      $("lastChecked").textContent = formatLastChecked(data && data.lastCheckedAt);
+      loadingBox.style.display = "none";
+      handleHash(); // #id=... があれば詳細、なければ一覧
+    })
+    .catch(function () {
+      loadingBox.style.display = "none";
+      errorBox.style.display = "block";
+      $("resultCount").textContent = "";
+    });
+}
+$("retryBtn").addEventListener("click", loadAnnouncements);
+
+/* ================= 初期化 ================= */
+buildNotifyRows();
+refreshNotifyUI();
+loadAnnouncements();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js")
+    .then(function (registration) {
+      if (!("PushManager" in window)) return null;
+      return registration.pushManager.getSubscription();
+    })
+    .then(function (subscription) {
+      currentSubscription = subscription || null;
+      refreshNotifyUI();
+    })
+    .catch(function () { /* SW登録失敗でも一覧は使える */ });
+}
+</script>
+</body>
+</html>
