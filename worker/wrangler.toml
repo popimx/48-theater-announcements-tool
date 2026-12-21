@@ -11,11 +11,11 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "48-theater-announcements"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "71995f47-ca45-4826-af31-ae59224b06ad"
 
 [vars]
 # VAPID の sub クレーム。mailto: 形式か https URL。実在する連絡先にすること。
-VAPID_SUBJECT = "mailto:REPLACE_WITH_YOUR_EMAIL@example.com"
+VAPID_SUBJECT = "https://popimx.github.io/48-theater-announcements-tool/"
 # CORS で許可するオリジン (末尾スラッシュなし)。localhost はコード側で常に許可。
 ALLOWED_ORIGIN = "https://popimx.github.io"
 
