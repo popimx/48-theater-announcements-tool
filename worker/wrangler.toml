@@ -12,6 +12,15 @@ workers_dev = true
 [triggers]
 crons = ["2,7,12,17,22,27,32,37,42,47,52,57 * * * *"]
 
+# Cron からの workflow_dispatch が失敗したとき (例: トークン権限不足で 403)
+# ダッシュボードの Logs で理由を確認できるようにする。
+[observability]
+enabled = true
+
+  [observability.logs]
+  invocation_logs = true
+  head_sampling_rate = 1
+
 # D1 データベース。`npx wrangler d1 create 48-theater-announcements` の出力の
 # database_id をここに貼ること。
 [[d1_databases]]
