@@ -10,6 +10,7 @@ announcements.json と feed.xml (RSS 2.0) を生成・更新する。
 - 新規追加分は new_items.json（通知用の一時ファイル）にも書く。
 - 別URLで再掲された同じ発表（グループ・種類・タイトル・発表日時・
   本文がすべて同じ）は新規追加も通知もしない。既に入った重複は消す。
+- EXCLUDED_URLS の発表は一覧に入れず、再取得でも戻さない。
 - resend_request.json に既存発表の id と新しい requestId を書くと、
   次回取得時にその発表を通知用として1回だけ new_items.json に入れる
   （通知が届かなかった発表の再送・動作確認用）。
@@ -48,6 +49,13 @@ USER_AGENT = (
 REQUEST_INTERVAL_SEC = 0.5
 REQUEST_TIMEOUT_SEC = 20
 DEFAULT_SITE_URL = "https://popimx.github.io/48-theater-announcements-tool/"
+
+# ユーザーが削除を依頼した発表。同じ内容が別URLで再掲されて重複通知に
+# なったため、元の記事も含めてどちらも一覧に戻さない。
+EXCLUDED_URLS = {
+    "https://ameblo.jp/nmb48/entry-12988114291.html",
+    "https://ameblo.jp/nmb48/entry-12988129021.html",
+}
 
 JST = timezone(timedelta(hours=9))
 UTC = timezone.utc
@@ -1389,7 +1397,7 @@ def to_candidates(group, source_label, raw_items):
     candidates = []
     for raw in raw_items:
         title, url = raw["title"], raw["url"]
-        if not title or not url or url in seen:
+        if not title or not url or url in seen or url in EXCLUDED_URLS:
             continue
         seen.add(url)
         category = classify(title, group)
@@ -1812,7 +1820,8 @@ def merge(existing_items, candidates_by_group, now):
     """既存itemsに候補を統合する。(items, new_items) を返す。
     既存は全置換せず、新規・更新分だけを反映する。"""
     items = _dedupe_existing(
-        {item["id"]: dict(item) for item in existing_items})
+        {item["id"]: dict(item) for item in existing_items
+         if item["url"] not in EXCLUDED_URLS})
     new_items = []
 
     # STU48: 同じ公演の発表は一番最初のものだけ残す。候補と、候補にない
@@ -1866,6 +1875,8 @@ def merge(existing_items, candidates_by_group, now):
 
     for group in GROUPS:
         for candidate in candidates_by_group.get(group, []):
+            if candidate["url"] in EXCLUDED_URLS:
+                continue
             if group == "STU48" and candidate["url"] in stu_drop_urls:
                 continue
             if group == "NMB48":
