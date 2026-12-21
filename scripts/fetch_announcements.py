@@ -897,9 +897,14 @@ def extract_performance_summary(body, title, category, group):
             push(line, "members", False)
             continue
         if (last_kind is not None
-                and re.search(r"(?:出演メンバー|メンバー)[^。]*(?:改めてお知らせ|後日[^。]*お知らせ|決定次第|未定)", line)):
+                and re.search(r"(?:出演メンバー|メンバー)[^。]*(?:改めてお知らせ|後日[^。]*お知らせ|決定次第|決まり次第|未定)", line)):
             suppress = False
-            push(re.sub(r"^※\s*", "", line), "note", True)
+            # メンバー未発表の注記は公式本文の形（※付き、公演行の
+            # 直後・空行なし）のまま出す。
+            if re.match(r"※\s*出演メンバーは決まり次第", line):
+                push(line, "note", False)
+            else:
+                push(re.sub(r"^※\s*", "", line), "note", True)
             continue
         if ((re.search(r"(?:休演|不参加)", line)
              and (performance_re.search(line) or date_re.search(line)
@@ -1204,7 +1209,8 @@ def format_nmb_body_text(text):
                 last and last["body"] and last["body"] == segment["body"])
             listed_once = bool(
                 last and not last["body"]
-                and any(re.match(r"出演[:：]", line)
+                and any(re.match(r"(?:出演[:：]|※\s*出演メンバーは決まり次第)",
+                                 line)
                         for line in segment["body"]))
             if last and (same_body or listed_once):
                 last["shows"].append(segment["show"])
@@ -1219,7 +1225,12 @@ def format_nmb_body_text(text):
                 out.append("")
             out.extend(group["shows"])
             if group["body"]:
-                if len(group["shows"]) > 1:
+                # メンバー未発表の注記だけの場合は公演行の直後に置く
+                # （メンバー一覧のときだけ空行を置く）。
+                note_only = all(
+                    re.match(r"※\s*出演メンバーは決まり次第", line)
+                    for line in group["body"])
+                if len(group["shows"]) > 1 and not note_only:
                     out.append("")
                 out.extend(group["body"])
         rendered.append("\n".join(out))
