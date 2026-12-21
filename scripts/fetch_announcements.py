@@ -8,6 +8,9 @@ announcements.json と feed.xml (RSS 2.0) を生成・更新する。
 - 既存の announcements.json があれば読み込み、新規・更新分だけ本文を取得して
   統合する（全置換で既存を消さない）。最大300件保持。
 - 新規追加分は new_items.json（通知用の一時ファイル）にも書く。
+- resend_request.json に既存発表の id と新しい requestId を書くと、
+  次回取得時にその発表を通知用として1回だけ new_items.json に入れる
+  （通知が届かなかった発表の再送・動作確認用）。
 - 変更がなければ announcements.json / feed.xml は書き換えない
   （mtime も内容も）。new_items.json は毎回書く（新規がなければ []）。
 - 取得失敗（429等）はそのグループを諦めて次回に回す。全体は失敗させない。
@@ -1933,6 +1936,24 @@ def load_existing(path):
     return data
 
 
+def load_resend_request(path):
+    """通知再送リクエストを読む。形式が違えば None（再送しない）。"""
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        log(f"再送リクエスト {path.name} を読めませんでした: {exc}")
+        return None
+    if not isinstance(data, dict) \
+            or not isinstance(data.get("id"), str) or not data["id"] \
+            or not isinstance(data.get("requestId"), str) \
+            or not data["requestId"]:
+        log(f"再送リクエスト {path.name} の形式が想定と違います")
+        return None
+    return data
+
+
 def set_assume_unchanged(out_dir, path, assume):
     """announcements.json の最終確認だけの変更をコミット対象から外す。
 
@@ -1970,6 +1991,7 @@ def main(argv=None):
     announcements_path = out_dir / "announcements.json"
     feed_path = out_dir / "feed.xml"
     new_items_path = out_dir / "new_items.json"
+    resend_request_path = out_dir / "resend_request.json"
 
     existing = load_existing(announcements_path)
     existing_items = existing["items"] if existing else []
@@ -2001,38 +2023,64 @@ def main(argv=None):
         return 1
 
     items, new_items = merge(existing_items, candidates_by_group, now)
+
+    # 通知再送: requestId が前回処理分と違う場合だけ、対象の既存発表を
+    # 通知用に1回入れる。処理済み requestId は announcements.json に
+    # 残してコミットさせるので、次回以降は再送されない。
+    resend_request = load_resend_request(resend_request_path)
+    resend_pending = False
+    if resend_request is not None and (existing or {}).get(
+            "notificationResendRequestId") != resend_request["requestId"]:
+        target = next(
+            (item for item in items if item["id"] == resend_request["id"]),
+            None)
+        if target is None:
+            log(f"再送対象が見つかりません: {resend_request['id']}")
+        else:
+            if target["id"] not in {item["id"] for item in new_items}:
+                new_items.append(target)
+            resend_pending = True
+            log(f"通知再送を入れました: {target['group']} {target['title']}")
+
     new_items_path.write_text(
         json.dumps(new_items, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
 
     if existing is not None and items == existing_items:
-        if not candidates_by_group:
+        if not candidates_by_group and not resend_pending:
             log("全グループの取得に失敗したため、最終確認も進めません")
             return 0
         # 発表に変更がなくても、確認した時刻だけは毎回進める。
         # コミットは増やさない（set_assume_unchanged 参照）。
+        # ただし再送処理済みの記録は次回に残す必要があるため、
+        # 再送があった回だけはコミット対象にする。
         data = dict(existing)
-        data["lastCheckedAt"] = iso_utc(now)
+        if candidates_by_group:
+            data["lastCheckedAt"] = iso_utc(now)
+        if resend_pending:
+            data["notificationResendRequestId"] = \
+                resend_request["requestId"]
         data["items"] = items
         announcements_path.write_text(
             json.dumps(data, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8")
-        set_assume_unchanged(out_dir, announcements_path, True)
+        set_assume_unchanged(out_dir, announcements_path, not resend_pending)
         log(f"変更なし（{len(items)} 件）。最終確認だけ更新しました")
         return 0
 
-    data = {
-        "updatedAt": iso_utc(now),
-        "lastCheckedAt": iso_utc(now),
-        "items": items,
-    }
+    data = dict(existing) if existing is not None else {}
+    data["updatedAt"] = iso_utc(now)
+    data["lastCheckedAt"] = iso_utc(now)
+    if resend_pending:
+        data["notificationResendRequestId"] = resend_request["requestId"]
+    data["items"] = items
     announcements_path.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
     set_assume_unchanged(out_dir, announcements_path, False)
     feed_path.write_text(build_feed_xml(items, now, args.site_url),
                          encoding="utf-8")
-    log(f"更新しました: {len(items)} 件（新規 {len(new_items)} 件）")
+    log(f"更新しました: {len(items)} 件（通知対象 {len(new_items)} 件）")
     return 0
 
 
