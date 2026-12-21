@@ -6,11 +6,11 @@ main = "src/index.js"
 compatibility_date = "2024-11-01"
 workers_dev = true
 
-# 5 分ごとに GitHub Actions の取得ワークフローを起動する (毎時2分・7分・12分…)。
+# 5 分ごとに GitHub Actions の取得ワークフローを起動する (毎時0分・5分・10分…)。
 # GitHub 側の schedule が遅延・欠落しても最終確認が進むようにするため。
 # 起動には secret GITHUB_TOKEN (fine-grained PAT、Actions: Read and write) が必要。
 [triggers]
-crons = ["2,7,12,17,22,27,32,37,42,47,52,57 * * * *"]
+crons = ["*/5 * * * *"]
 
 # Cron からの workflow_dispatch が失敗したとき (例: トークン権限不足で 403)
 # ダッシュボードの Logs で理由を確認できるようにする。

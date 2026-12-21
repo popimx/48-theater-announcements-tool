@@ -155,7 +155,7 @@ curl -X POST https://48-theater-announcements-push.<アカウント名>.workers.
 ## 5 分ごとの取得起動（Cron Trigger）
 
 GitHub Actions の `schedule` は遅延したり欠落したりすることがあるため、
-この Worker の Cron Trigger（毎時2分・7分・12分…の5分ごと）からも
+この Worker の Cron Trigger（毎時0分・5分・10分…の5分ごと）からも
 取得ワークフロー（`.github/workflows/update.yml`）を
 `workflow_dispatch` で起動します。ワークフロー側の `concurrency` で
 同時実行は直列化されるので、両方から起動しても問題ありません。
