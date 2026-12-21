@@ -128,7 +128,7 @@ Settings → Secrets and variables → Actions → New repository secret から
 
 | 名前 | 値 |
 | --- | --- |
-| `PUSH_NOTIFY_URL` | `https://48-theater-announcements-push.<アカウント名>.workers.dev/notify` |
+| `PUSH_NOTIFY_URL` | `https://48-theater-announcements-push.<アカウント名>.workers.dev`（末尾に `/notify` は付けない。ワークフロー側で付けます） |
 | `PUSH_NOTIFY_TOKEN` | 手順 6 の `NOTIFY_TOKEN` と同じ値 |
 
 ### 10. 動作確認
