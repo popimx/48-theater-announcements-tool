@@ -152,6 +152,29 @@ curl -X POST https://48-theater-announcements-push.<アカウント名>.workers.
 `{"ok":true,"sent":1,"failed":0,"removed":0,"nextCursor":null}` のように返り、
 ブラウザに通知が届けば成功です。トークンが違うと 401 が返ります。
 
+## 5 分ごとの取得起動（Cron Trigger）
+
+GitHub Actions の `schedule` は遅延したり欠落したりすることがあるため、
+この Worker の Cron Trigger（毎時2分・7分・12分…の5分ごと）からも
+取得ワークフロー（`.github/workflows/update.yml`）を
+`workflow_dispatch` で起動します。ワークフロー側の `concurrency` で
+同時実行は直列化されるので、両方から起動しても問題ありません。
+
+起動には GitHub の fine-grained personal access token が必要です。
+
+1. GitHub → Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token
+2. Repository access: Only select repositories →
+   `popimx/48-theater-announcements-tool` だけを選ぶ
+3. Permissions → Repository permissions → Actions を
+   **Read and write** にする（他は付けない）
+4. 生成されたトークンを Cloudflare の secret `GITHUB_TOKEN` に登録する
+   （ダッシュボード → Workers & Pages → `48-theater-announcements-push` →
+   Settings → Variables and secrets → Add → Secret、名前 `GITHUB_TOKEN`）
+
+未設定の間は Cron が何もせず、GitHub 側の `schedule` だけに頼る形になります。
+トークンの期限が切れたら同じ手順で作り直して secret を更新してください。
+
 ## 呼び出し側（通知送信）の約束
 
 `/notify` の応答に `nextCursor` が入っている間は、同じ `items` で呼び直してください。

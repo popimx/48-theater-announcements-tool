@@ -12,6 +12,10 @@
 // VAPID_PUBLIC_KEY secret。 base64url の非圧縮 P-256 公開鍵 (65 バイト)
 // VAPID_PRIVATE_KEY secret。 base64url の P-256 秘密鍵スカラー (32 バイト)
 // NOTIFY_TOKEN secret。 POST /notify の Bearer トークン
+// GITHUB_TOKEN secret。 Cron Trigger から GitHub Actions の取得ワークフローを
+//   workflow_dispatch で起動するための fine-grained PAT
+//   (対象リポジトリのみ、Actions: Read and write)。未設定なら Cron は何もしない。
+//   GitHub 側の schedule が遅延・欠落しても、5 分ごとに取得が走るようにするためのもの。
 
 const MAX_SENDS_PER_REQUEST = 12; // 無料枠のCPU時間10msに収めるため（暗号化1件約0.7ms実測）。続きはnextCursorで送る
 const MAX_ITEMS_PER_REQUEST = 20;
@@ -623,7 +627,36 @@ async function handleNotify(request, env) {
   });
 }
 
+// GitHub Actions の取得ワークフローを workflow_dispatch で起動する。
+// 成功したら true。GITHUB_TOKEN 未設定なら false（何もしない）。
+export async function dispatchFetchWorkflow(env, fetchImpl = fetch) {
+  if (!env.GITHUB_TOKEN) return false;
+  const res = await fetchImpl(
+    "https://api.github.com/repos/popimx/48-theater-announcements-tool/actions/workflows/update.yml/dispatches",
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        "Content-Type": "application/json",
+        "User-Agent": "48-theater-announcements-push",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    },
+  );
+  if (!res.ok) {
+    console.error(`workflow_dispatch failed: ${res.status}`);
+    return false;
+  }
+  return true;
+}
+
 export default {
+  // Cron Trigger (5 分ごと): 取得ワークフローを起動し、最終確認を進める。
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatchFetchWorkflow(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
