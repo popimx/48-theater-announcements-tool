@@ -2,7 +2,7 @@ name: 公式発表を取得して公開
 
 on:
   schedule:
-    # 5分ごと（混雑する毎時0分を避けて2分・7分・12分…）
+    # 5分ごと（0分・5分・10分…）
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
@@ -47,34 +47,7 @@ jobs:
         env:
           PUSH_NOTIFY_URL: ${{ secrets.PUSH_NOTIFY_URL }}
           PUSH_NOTIFY_TOKEN: ${{ secrets.PUSH_NOTIFY_TOKEN }}
-        run: |
-          if [ -z "$PUSH_NOTIFY_URL" ] || [ ! -s new_items.json ]; then
-            echo "通知なし（未設定または新着なし）"
-            exit 0
-          fi
-          python3 - <<'PY'
-          import json, os, urllib.request
-          items = json.load(open("new_items.json"))
-          if not items:
-              raise SystemExit
-          url = os.environ["PUSH_NOTIFY_URL"].rstrip("/") + "/notify"
-          token = os.environ["PUSH_NOTIFY_TOKEN"]
-          cursor = None
-          for _ in range(100):
-              body = {"items": items}
-              if cursor:
-                  body["cursor"] = cursor
-              req = urllib.request.Request(
-                  url,
-                  data=json.dumps(body).encode(),
-                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
-              )
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  res = json.load(r)
-              cursor = res.get("nextCursor")
-              if not cursor:
-                  break
-          PY
+        run: python3 scripts/send_notifications.py
 
       - name: Pagesを有効化
         uses: actions/configure-pages@v5
