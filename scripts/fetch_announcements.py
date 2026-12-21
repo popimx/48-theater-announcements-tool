@@ -50,10 +50,10 @@ REQUEST_INTERVAL_SEC = 0.5
 REQUEST_TIMEOUT_SEC = 20
 DEFAULT_SITE_URL = "https://popimx.github.io/48-theater-announcements-tool/"
 
-# ユーザーが削除を依頼した発表。同じ内容が別URLで再掲されて重複通知に
-# なったため、元の記事も含めてどちらも一覧に戻さない。
+# 同じ内容が別URLで再掲されて重複通知になった発表の、後から出た
+# 別URL側。15時の元の記事（entry-12988114291）は残し、こちらは
+# 一覧に入れず再取得でも戻さない。
 EXCLUDED_URLS = {
-    "https://ameblo.jp/nmb48/entry-12988114291.html",
     "https://ameblo.jp/nmb48/entry-12988129021.html",
 }
 
