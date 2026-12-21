@@ -92,15 +92,20 @@
   }
   .item:active{background:var(--pink-bg);}
   .item.read{opacity:.62;}
-  .item-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
-  .unread-dot{width:9px; height:9px; border-radius:50%; background:var(--pink); flex-shrink:0;}
-  .item.read .unread-dot{background:transparent;}
+  .item-top{display:flex; align-items:center; gap:8px; flex-wrap:nowrap; min-height:24px;}
+  .unread-dot{display:none;}
   .badge{
-    font-size:11.5px; font-weight:700; color:#fff; border-radius:999px; padding:1.5px 9px;
-    white-space:nowrap; flex-shrink:0; line-height:1.5;
+    display:inline-flex; align-items:center; justify-content:center; height:24px;
+    font-size:12px; font-weight:700; color:#fff; border-radius:999px; padding:0 10px;
+    white-space:nowrap; flex-shrink:0; line-height:1;
   }
-  .badge-cat{background:var(--pink-soft); color:var(--pink-dark);}
-  .item-date{margin-left:auto; font-size:12.5px; color:var(--muted); white-space:nowrap; flex-shrink:0;}
+  .badge-cat{
+    background:transparent; color:#7a6a70; font-size:13px; font-weight:600; padding:0;
+  }
+  .item-date{
+    margin-left:auto; font-size:12.5px; color:var(--muted); white-space:nowrap;
+    flex-shrink:0; line-height:1;
+  }
   .item-title{margin-top:6px; font-size:15.5px; font-weight:700; line-height:1.5; white-space:normal; word-break:break-word;}
   .item-source{margin-top:3px; font-size:12px; color:var(--muted);}
   .empty,.loading,.error-box{
@@ -263,8 +268,8 @@
 /* ================= 定数 ================= */
 var GROUPS = ["AKB48", "SKE48", "NMB48", "HKT48", "NGT48", "STU48"];
 var GROUP_COLORS = {
-  "AKB48": "#ff5a8a", "SKE48": "#f39c12", "NMB48": "#a9743f",
-  "HKT48": "#444444", "NGT48": "#e03a3a", "STU48": "#4aa8d8"
+  "AKB48": "#e75480", "SKE48": "#e67e22", "NMB48": "#986523",
+  "HKT48": "#1f6fb2", "NGT48": "#d93636", "STU48": "#3390d6"
 };
 var CATEGORIES = [
   { key: "schedule", label: "スケジュール" },
