@@ -8,6 +8,8 @@ announcements.json と feed.xml (RSS 2.0) を生成・更新する。
 - 既存の announcements.json があれば読み込み、新規・更新分だけ本文を取得して
   統合する（全置換で既存を消さない）。最大300件保持。
 - 新規追加分は new_items.json（通知用の一時ファイル）にも書く。
+- 別URLで再掲された同じ発表（グループ・種類・タイトル・発表日時・
+  本文がすべて同じ）は新規追加も通知もしない。既に入った重複は消す。
 - resend_request.json に既存発表の id と新しい requestId を書くと、
   次回取得時にその発表を通知用として1回だけ new_items.json に入れる
   （通知が届かなかった発表の再送・動作確認用）。
@@ -1760,10 +1762,57 @@ def update_item(existing, candidate):
     return item
 
 
+def _same_announcement_key(item):
+    """別URLで同じ発表が再掲された場合の同一性。グループ・種類・
+    タイトル・発表日時・本文がすべて同じものだけを重複とみなす
+    （本文が違う更新版は重複にしない）。"""
+    if not item.get("body"):
+        return None
+    return (item["group"], item["category"], item["title"],
+            item.get("publishedAt") or "", item["body"])
+
+
+def _url_order(url):
+    """重複が複数ある場合に残す順序。URL末尾の数字が小さい
+    （先に投稿された）ものを残す。"""
+    m = re.search(r"(\d+)(?:\.html)?/?$", url)
+    return (int(m.group(1)) if m else 0, url)
+
+
+def _dedupe_existing(items):
+    """既に入ってしまった別URLの重複発表を取り除く。"""
+    by_key = {}
+    for item in items.values():
+        key = _same_announcement_key(item)
+        if key is None:
+            continue
+        by_key.setdefault(key, []).append(item)
+    for duplicates in by_key.values():
+        if len({i["url"] for i in duplicates}) < 2:
+            continue
+        keep = min(duplicates, key=lambda i: _url_order(i["url"]))
+        for item in duplicates:
+            if item["id"] != keep["id"]:
+                del items[item["id"]]
+    return items
+
+
+def _is_duplicate_of_existing(items, item):
+    """item が、別URLの既存発表と同一内容か。"""
+    key = _same_announcement_key(item)
+    if key is None:
+        return False
+    return any(
+        existing["url"] != item["url"]
+        and _same_announcement_key(existing) == key
+        for existing in items.values())
+
+
 def merge(existing_items, candidates_by_group, now):
     """既存itemsに候補を統合する。(items, new_items) を返す。
     既存は全置換せず、新規・更新分だけを反映する。"""
-    items = {item["id"]: dict(item) for item in existing_items}
+    items = _dedupe_existing(
+        {item["id"]: dict(item) for item in existing_items})
     new_items = []
 
     # STU48: 同じ公演の発表は一番最初のものだけ残す。候補と、候補にない
@@ -1830,6 +1879,9 @@ def merge(existing_items, candidates_by_group, now):
                 items[key] = update_item(items[key], candidate)
             else:
                 item = new_item(candidate, now)
+                if _is_duplicate_of_existing(items, item):
+                    # 別URLで再掲された同じ発表。新規にも通知にもしない。
+                    continue
                 items[key] = item
                 new_items.append(item)
 
@@ -1884,6 +1936,9 @@ def _merge_nmb(items, candidate, now, cover_candidates):
     item = new_item(candidate, now, update_key, first_time=not same_url)
     if item["id"] in items:
         items[item["id"]] = update_item(items[item["id"]], candidate)
+        return None
+    if _is_duplicate_of_existing(items, item):
+        # 別URLで再掲された同じ発表。新規にも通知にもしない。
         return None
     items[item["id"]] = item
     return item
