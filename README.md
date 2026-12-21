@@ -8,7 +8,8 @@ AKB48・SKE48・NMB48・HKT48・NGT48・STU48の劇場公演に関する公式�
 ## 仕組み
 
 - GitHub Actionsが5分ごと（2分・7分・12分…）に各グループの公式発表を取得し、
-  `announcements.json` と `feed.xml`（RSS）を更新します。変更がない回はコミットしません。
+  `announcements.json` と `feed.xml`（RSS）を更新します。発表に変更がない回は
+  コミットしませんが、画面の「最終確認」は毎回進みます。
 - 一覧画面（`index.html`）は `announcements.json` を読み込み、グループ別・種類別の
   絞り込み、検索、既読（ブラウザ内保存）、詳細表示ができます。
 - NGT48は公式サイトの都合でboosty経由で取得しています。取得元が止まると更新も止まります。

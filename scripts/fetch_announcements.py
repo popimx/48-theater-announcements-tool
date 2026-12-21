@@ -23,6 +23,7 @@ import hashlib
 import html as html_mod
 import json
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -1921,6 +1922,26 @@ def load_existing(path):
     return data
 
 
+def set_assume_unchanged(out_dir, path, assume):
+    """announcements.json の最終確認だけの変更をコミット対象から外す。
+
+    変更がない回も最終確認（lastCheckedAt）は進めたいが、5分ごとに
+    コミットすると履歴が膨らむ。ワークフローは取得後に
+    announcements.json をそのまま Pages へ公開するので、作業ツリーの
+    ファイルだけ新しくして git には変更なしとして扱わせれば、公開
+    ページの最終確認は進み、コミットは増えない。次回の取得は
+    チェックアウトし直したファイルから始まるので影響も残らない。
+    git が使えない環境（ローカル実行など）では何もしない。
+    """
+    flag = "--assume-unchanged" if assume else "--no-assume-unchanged"
+    try:
+        subprocess.run(
+            ["git", "-C", str(out_dir), "update-index", flag, path.name],
+            check=False, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="48グループ劇場公演の公式発表を取得して "
@@ -1974,8 +1995,19 @@ def main(argv=None):
         encoding="utf-8")
 
     if existing is not None and items == existing_items:
-        log(f"変更なし（{len(items)} 件）。announcements.json / feed.xml "
-            "は書き換えません")
+        if not candidates_by_group:
+            log("全グループの取得に失敗したため、最終確認も進めません")
+            return 0
+        # 発表に変更がなくても、確認した時刻だけは毎回進める。
+        # コミットは増やさない（set_assume_unchanged 参照）。
+        data = dict(existing)
+        data["lastCheckedAt"] = iso_utc(now)
+        data["items"] = items
+        announcements_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+        set_assume_unchanged(out_dir, announcements_path, True)
+        log(f"変更なし（{len(items)} 件）。最終確認だけ更新しました")
         return 0
 
     data = {
@@ -1986,6 +2018,7 @@ def main(argv=None):
     announcements_path.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
+    set_assume_unchanged(out_dir, announcements_path, False)
     feed_path.write_text(build_feed_xml(items, now, args.site_url),
                          encoding="utf-8")
     log(f"更新しました: {len(items)} 件（新規 {len(new_items)} 件）")
