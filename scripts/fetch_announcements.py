@@ -67,17 +67,43 @@ def log(message):
     print(message, file=sys.stderr)
 
 
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+
 def fetch_text(url):
-    """GET して本文テキストを返す。失敗は例外（呼び出し側でグループ単位に諦める）。"""
+    """GET して本文テキストを返す。失敗は例外（呼び出し側でグループ単位に諦める）。
+
+    一時的な失敗（接続エラー・タイムアウト・403・5xx）は、ブラウザの
+    User-Agent に替えて最大2回まで再試行する。429（レート制限）は
+    再試行せずそのまま諦める。"""
     global _last_request_at
-    wait = REQUEST_INTERVAL_SEC - (time.monotonic() - _last_request_at)
-    if wait > 0:
-        time.sleep(wait)
-    _last_request_at = time.monotonic()
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_SEC) as res:
-        charset = res.headers.get_content_charset() or "utf-8"
-        return res.read().decode(charset, "replace")
+    last_exc = None
+    for attempt in range(3):
+        wait = REQUEST_INTERVAL_SEC - (time.monotonic() - _last_request_at)
+        if wait > 0:
+            time.sleep(wait)
+        _last_request_at = time.monotonic()
+        headers = {"User-Agent": USER_AGENT if attempt == 0
+                   else BROWSER_USER_AGENT,
+                   "Accept-Language": "ja,en;q=0.8"}
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(
+                    req, timeout=REQUEST_TIMEOUT_SEC) as res:
+                charset = res.headers.get_content_charset() or "utf-8"
+                return res.read().decode(charset, "replace")
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code == 429 or not (exc.code == 403 or exc.code >= 500):
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_exc = exc
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
+    raise last_exc
 
 
 # ---------- テキスト変換 ----------
@@ -2104,13 +2130,17 @@ def main(argv=None):
     now = datetime.now(UTC).replace(microsecond=0)
     candidates_by_group = {}
     failed_groups = []
+    fetch_errors = {}
     for group in GROUPS:
         try:
             candidates = fetch_group(group, existing_by_url)
         except Exception as exc:
-            # 429等の失敗はそのグループを諦めて次回に回す。
+            # 429等の失敗はそのグループを諦めて次回に回す。失敗は
+            # announcements.json の fetchStatus に残して画面でも分かる
+            # ようにする（最終確認時刻だけ進んで見えなくならないように）。
             log(f"{group}: 取得失敗のため今回は見送ります: {exc}")
             failed_groups.append(group)
+            fetch_errors[group] = f"{type(exc).__name__}: {exc}"[:200]
             continue
         candidates_by_group[group] = candidates
         log(f"{group}: 候補 {len(candidates)} 件")
@@ -2155,6 +2185,8 @@ def main(argv=None):
         data = dict(existing)
         if candidates_by_group:
             data["lastCheckedAt"] = iso_utc(now)
+        data["fetchStatus"] = {"failedGroups": failed_groups,
+                               "errors": fetch_errors}
         if resend_pending:
             data["notificationResendRequestId"] = \
                 resend_request["requestId"]
@@ -2169,6 +2201,8 @@ def main(argv=None):
     data = dict(existing) if existing is not None else {}
     data["updatedAt"] = iso_utc(now)
     data["lastCheckedAt"] = iso_utc(now)
+    data["fetchStatus"] = {"failedGroups": failed_groups,
+                           "errors": fetch_errors}
     if resend_pending:
         data["notificationResendRequestId"] = resend_request["requestId"]
     data["items"] = items

@@ -847,7 +847,9 @@ function loadAnnouncements() {
         return new Date(b.publishedAt) - new Date(a.publishedAt);
       });
       allItems = items;
-      $("lastChecked").textContent = formatLastChecked(data && data.lastCheckedAt);
+      var failed = (data && data.fetchStatus && data.fetchStatus.failedGroups) || [];
+      $("lastChecked").textContent = formatLastChecked(data && data.lastCheckedAt) +
+        (failed.length ? "（" + failed.join("・") + "取得失敗中）" : "");
       loadingBox.style.display = "none";
       handleHash(); // #id=... があれば詳細、なければ一覧
     })
