@@ -733,7 +733,19 @@ def extract_stu_summary(body):
             if re.search(r"開催が決定しました[。！]?$", line):
                 break
         if not any("開催が決定しました" in line for line in intro):
-            intro = []
+            # 休演のお知らせは、発表文・休演文・「休演：名前」だけ残し、
+            # お詫びと区切り線は除く。
+            absence = [line for line in intro
+                       if "休演" in line
+                       and not re.search(r"お詫び|ご理解|ご了承", line)]
+            if absence:
+                head = [line for line in absence
+                        if not re.match(r"休演[:：]", line)]
+                kyuen = [line for line in absence
+                         if re.match(r"休演[:：]", line)]
+                intro = head + ([""] + kyuen if kyuen else [])
+            else:
+                intro = []
         keep_labels = {"公演タイトル", "公演日", "開催日", "会場",
                        "開場/開演", "開演時間", "出演メンバー", "出演"}
         blocks = []
@@ -754,7 +766,14 @@ def extract_stu_summary(body):
                     if rest:
                         current.append(rest)
                 continue
-            if re.fullmatch(r"＜.*＞", line) or line.startswith("※"):
+            if re.fullmatch(r"＜.*＞", line) or re.fullmatch(r"_+", line):
+                keeping = False
+                continue
+            if line.startswith("※"):
+                # 「※本公演は◯名での出演となります。」だけ残す。
+                if keeping and current is not None and re.match(
+                        r"※本公演は\d+名での出演となります。$", line):
+                    current.append(line)
                 keeping = False
                 continue
             if keeping and current is not None:
