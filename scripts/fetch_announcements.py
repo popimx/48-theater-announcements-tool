@@ -628,6 +628,19 @@ def extract_ngt_summary(body):
     """NGT48月次出演メンバー: 公式本文どおり全文（導入文と日付ブロック
     すべて。挨拶・一般注意とチケット申込の節は除く）。"""
     paragraphs = [p.strip() for p in re.split(r"\n\n+", body) if p.strip()]
+    # 特別公演の出演メンバー発表（＜出演メンバー＞形式）は、導入文と
+    # メンバー一覧・休養中の注記だけ残し、チケット案内は除く。
+    member_para = next((i for i, p in enumerate(paragraphs)
+                        if p.startswith("＜出演メンバー＞")), -1)
+    if member_para >= 0:
+        intro = None
+        for paragraph in paragraphs[:member_para]:
+            for line in paragraph.split("\n"):
+                if re.search(r"についてお知らせいたします。?$", line.strip()):
+                    intro = line.strip()
+        block = paragraphs[member_para]
+        parts = [intro, block] if intro else [block]
+        return "\n\n".join(parts)
     first = next((i for i, p in enumerate(paragraphs)
                   if re.match(r"【\d{1,2}/\d{1,2}", p)), -1)
     if first < 0:
