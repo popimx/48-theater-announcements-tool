@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-24T10:36:24Z",
-  "lastCheckedAt": "2026-12-24T10:36:24Z",
+  "updatedAt": "2026-12-24T14:21:25Z",
+  "lastCheckedAt": "2026-12-24T14:21:25Z",
   "items": [
+    {
+      "id": "NGT48:https://ngt48.boosty.app/feeds/1419",
+      "group": "NGT48",
+      "category": "absence",
+      "title": "須藤凜華 年内各イベント（公演・配信）不参加のお知らせ",
+      "url": "https://ngt48.boosty.app/feeds/1419",
+      "publishedAt": "2026-12-24T13:15:00Z",
+      "publishedHasTime": true,
+      "publishedTimeDetected": false,
+      "sourceLabel": "NGT48公式（boosty）",
+      "body": "昼公演 （休演）須藤凜華 （出演）西川晴菜\n夜公演 （休演）須藤凜華 （出演）佐藤柚花\n（休演）須藤凜華 （出演）細矢夏帆"
+    },
     {
       "id": "NMB48:https://ameblo.jp/nmb48/entry-12988114291.html",
       "group": "NMB48",
@@ -305,11 +317,7 @@
   ],
   "notificationResendRequestId": "2026-12-21T15:24:00+09:00-nmb48-schedule",
   "fetchStatus": {
-    "failedGroups": [
-      "NGT48"
-    ],
-    "errors": {
-      "NGT48": "HTTPError: HTTP Error 403: Forbidden"
-    }
+    "failedGroups": [],
+    "errors": {}
   }
 }
