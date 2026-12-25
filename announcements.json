@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-24T14:21:25Z",
-  "lastCheckedAt": "2026-12-24T14:21:25Z",
+  "updatedAt": "2026-12-25T03:31:10Z",
+  "lastCheckedAt": "2026-12-25T03:31:10Z",
   "items": [
+    {
+      "id": "HKT48:https://ameblo.jp/hkt48/entry-12988477125.html",
+      "group": "HKT48",
+      "category": "members",
+      "title": "【本日の劇場公演】出演メンバー変更のお知らせ",
+      "url": "https://ameblo.jp/hkt48/entry-12988477125.html",
+      "publishedAt": "2026-12-25T03:30:00Z",
+      "publishedHasTime": true,
+      "publishedTimeDetected": false,
+      "sourceLabel": "HKT48公式ブログ（アメブロ）",
+      "body": "本日(2026年12月25日(金))の公演に出演予定でした、石松結菜は体調不良のため、大事をとり休演させていただきます。\n\n2026年12月25日(金)\n【休演】石松結菜\n【出演】井澤美優"
+    },
     {
       "id": "NGT48:https://ngt48.boosty.app/feeds/1419",
       "group": "NGT48",
@@ -317,7 +329,11 @@
   ],
   "notificationResendRequestId": "2026-12-21T15:24:00+09:00-nmb48-schedule",
   "fetchStatus": {
-    "failedGroups": [],
-    "errors": {}
+    "failedGroups": [
+      "NGT48"
+    ],
+    "errors": {
+      "NGT48": "HTTPError: HTTP Error 403: Forbidden"
+    }
   }
 }
