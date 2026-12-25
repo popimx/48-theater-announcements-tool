@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-25T05:01:13Z",
-  "lastCheckedAt": "2026-12-25T05:01:13Z",
+  "updatedAt": "2026-12-25T08:01:09Z",
+  "lastCheckedAt": "2026-12-25T08:01:09Z",
   "items": [
+    {
+      "id": "SKE48:https://ske48.co.jp/news/detail/61189",
+      "group": "SKE48",
+      "category": "schedule",
+      "title": "1月11日（月）井上瑠夏ソロ公演〜アイドルになれてよかった♡〜・1月12日（火）チームKⅡ「シアターの女神」公演荒野姫楓生誕祭・1月13日（水）2027年 二十歳のつどい劇場イベント・1月14日（木）TOKAI RADIO 公開収録「SKE48の作戦会議～第四回～」公開収録・1月15日（金）チームE「RESET」公演鈴木愛菜生誕祭・1月16日（土）「制服の芽」公演実施・募集のお知らせ",
+      "url": "https://ske48.co.jp/news/detail/61189",
+      "publishedAt": "2026-12-25T08:01:09Z",
+      "publishedHasTime": false,
+      "publishedTimeDetected": true,
+      "sourceLabel": "SKE48公式サイト",
+      "body": "1月11日～16日劇場公演募集のお知らせとなります。\n\n■1月11日（月）井上瑠夏ソロ公演〜アイドルになれてよかった♡〜＜17:00開演＞\n\nメンバー：井上瑠夏\n\n\n■1月12日（火）チームKⅡ「シアターの女神」公演\n\n\n■1月15日（金）チームE「RESET」公演 鈴木愛菜生誕祭＜18:30開演＞\n\nメンバー：赤堀君江・浅井裕華・井田玲音名・太田彩夏・太田愛恵・大村杏・河村優愛・鈴木愛菜・中坂美祐・西井美桜・長谷川雅・森本くるみ\n\n\n■1月16日（土）「制服の芽」公演＜17:00開演＞\n\nメンバー：杉本りいな・伊藤実希・奥野心羽・鎌田菜月・川村昇子・久保田怜・倉本羽菜・松本慈子・宮本倫花・太田愛恵・中坂美祐・西井美桜"
+    },
     {
       "id": "STU48:https://sp.stu48.com/news/detail/23976",
       "group": "STU48",
@@ -365,11 +377,7 @@
   ],
   "notificationResendRequestId": "2026-12-25T13:47:00+09:00-nmb48-0104-members",
   "fetchStatus": {
-    "failedGroups": [
-      "NGT48"
-    ],
-    "errors": {
-      "NGT48": "HTTPError: HTTP Error 403: Forbidden"
-    }
+    "failedGroups": [],
+    "errors": {}
   }
 }
