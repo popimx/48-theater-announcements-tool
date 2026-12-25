@@ -607,8 +607,8 @@ def extract_nmb_member_change_summary(body, title):
     for line in lines:
         if re.search(r"申し訳|お詫び|ご理解・ご了承", line):
             break
-        if not kept and re.match(r"\[[^\]]*更新\]", line):
-            notices.append(re.sub(r"^(\[[^\]]*更新\])\s*", r"\1 ", line))
+        if not kept and re.match(r"\[[^\]]*(?:更新|追記)\]", line):
+            notices.append(re.sub(r"^(\[[^\]]*(?:更新|追記)\])\s*", r"\1 ", line))
             continue
         if re.fullmatch(
                 r"(?:【)?\d{1,2}月\d{1,2}日(?:\s*[（(][^）)]*[）)])?\s*】?",
@@ -1058,7 +1058,7 @@ def extract_performance_summary(body, title, category, group):
 
 # ---------- NMB48 更新スナップショット / 休演更新の重複判定 ----------
 # NMB48のアメブロスケジュール記事は同じURLのまま更新され、冒頭に
-# [○日○時更新] の通知が付く。通知が変わるたびに新しい発表として
+# [○日○時更新] や [○日○時追記] の通知が付く。通知が変わるたびに新しい発表として
 # 積み上げ、古い版も残す（id は url + update_key）。
 # ただしスケジュール記事の休演更新で、別に出演メンバー変更記事が
 # ある場合は新規作成しない（その別記事が発表本体）。
@@ -1069,8 +1069,8 @@ def nmb_update_key(body):
     top_lines = [line.strip() for line in body.split("\n") if line.strip()][:8]
     notices = []
     for line in top_lines:
-        if re.match(r"\[[^\]]*更新\]", line):
-            notices.append(re.sub(r"^(\[[^\]]*更新\])\s*", r"\1 ", line))
+        if re.match(r"\[[^\]]*(?:更新|追記)\]", line):
+            notices.append(re.sub(r"^(\[[^\]]*(?:更新|追記)\])\s*", r"\1 ", line))
         elif notices or "ATTENTION" in line:
             break
     return "\n".join(notices)
@@ -1160,7 +1160,7 @@ def nmb_absence_update_targets(title, body):
     休演更新でない（メンバー追記・チケット案内・休演を伴わない
     メンバー変更・それらとの混在）場合は None で、その更新は
     自分の発表として残る。"""
-    notices = [re.sub(r"^\[[^\]]*更新\]\s*", "", line)
+    notices = [re.sub(r"^\[[^\]]*(?:更新|追記)\]\s*", "", line)
                for line in nmb_update_key(body).split("\n") if line]
     if not notices:
         return None
@@ -1316,11 +1316,11 @@ def filter_nmb_updated_performances(body, title, summary):
     top_lines = [line.strip() for line in body.split("\n") if line.strip()][:8]
     notices = []  # (text, line) text は解析用、line は表示用そのまま
     for line in top_lines:
-        bracket = re.match(r"^\[[^\]]*更新\]\s*(.*)$", line)
+        bracket = re.match(r"^\[[^\]]*(?:更新|追記)\]\s*(.*)$", line)
         if bracket:
             notices.append((bracket.group(1),
-                            re.sub(r"^(\[[^\]]*更新\])\s*", r"\1 ", line)))
-        elif (not notices and len(line) <= 120 and "更新" in line
+                            re.sub(r"^(\[[^\]]*(?:更新|追記)\])\s*", r"\1 ", line)))
+        elif (not notices and len(line) <= 120 and ("更新" in line or "追記" in line)
               and re.search(r"(?:メンバー|公演)", line)
               and re.search(r"\d{1,2}日", line)):
             notices.append((line, line))
@@ -1768,7 +1768,7 @@ def format_body(candidate, first_time=False):
         # 初回は更新通知を除いて全公演分を出す。
         without_notices = "\n".join(
             line for line in body_raw.split("\n")
-            if not re.match(r"^\[[^\]]*更新\]", line.strip()))
+            if not re.match(r"^\[[^\]]*(?:更新|追記)\]", line.strip()))
         summary = extract_performance_summary(
             without_notices, candidate["title"], candidate["category"],
             candidate["group"])
