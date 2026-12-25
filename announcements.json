@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-25T04:41:08Z",
-  "lastCheckedAt": "2026-12-25T04:51:10Z",
+  "updatedAt": "2026-12-25T05:01:13Z",
+  "lastCheckedAt": "2026-12-25T05:01:13Z",
   "items": [
+    {
+      "id": "STU48:https://sp.stu48.com/news/detail/23976",
+      "group": "STU48",
+      "category": "schedule",
+      "title": "TSSわんぱく大作戦コラボ アイドルの夜明け公演実施のご連絡",
+      "url": "https://sp.stu48.com/news/detail/23976",
+      "publishedAt": "2026-12-25T05:01:13Z",
+      "publishedHasTime": false,
+      "publishedTimeDetected": true,
+      "sourceLabel": "STU48公式サイト",
+      "body": "3月7日(日) STU48「アイドルの夜明け」公演、 @STU48広島劇場(広島クラブクアトロ)の開催が決定しました。\n\n■公演タイトル\nSTU48「アイドルの夜明け」公演\n■公演日\n2027年3月7日(日)\n■会場\nSTU48広島劇場(広島クラブクアトロ)\n■開場/開演\n12:15開場/13:00開演\n■出演\nオープニングアクト：岡田あずみ・岡村梨央・久留島優果・諸葛望愛\n本公演：未定（2.5期生４名は出演予定）"
+    },
     {
       "id": "NMB48:https://ameblo.jp/nmb48/entry-12988114291.html#ded99b2da9ee",
       "group": "NMB48",
