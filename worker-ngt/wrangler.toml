@@ -1,0 +1,8 @@
+# NGT48公式（boosty）取得用Worker。
+# GitHub Actions から直接取得すると403で弾かれるため、NGT48分だけ
+# このWorker経由で取得する。デプロイ: npx wrangler deploy
+
+name = "48-theater-ngt-fetch"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true

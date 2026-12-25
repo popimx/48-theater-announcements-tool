@@ -47,6 +47,9 @@ USER_AGENT = (
     "+https://github.com/popimx/48-theater-announcements-tool)"
 )
 REQUEST_INTERVAL_SEC = 0.5
+# NGT48公式（boosty）は GitHub Actions からの直接取得が403で弾かれるため、
+# NGT48分だけ Cloudflare Worker 経由で取得する（worker-ngt/ 参照）。
+NGT_FETCH_PROXY = "https://48-theater-ngt-fetch.popimx.workers.dev/"
 REQUEST_TIMEOUT_SEC = 20
 DEFAULT_SITE_URL = "https://popimx.github.io/48-theater-announcements-tool/"
 
@@ -104,6 +107,20 @@ def fetch_text(url):
         if attempt < 2:
             time.sleep(2 * (attempt + 1))
     raise last_exc
+
+
+def fetch_ngt_text(url):
+    """NGT48公式ページを取得する。Worker経由を優先し、失敗したら直接取得。"""
+    from urllib.parse import quote
+    proxy_url = NGT_FETCH_PROXY + "?url=" + quote(url, safe="")
+    last_exc = None
+    for attempt in range(2):
+        try:
+            return fetch_text(proxy_url)
+        except Exception as exc:
+            last_exc = exc
+    log(f"  NGT48 Worker経由取得失敗 {url}: {last_exc}（直接取得を試します）")
+    return fetch_text(url)
 
 
 # ---------- テキスト変換 ----------
@@ -1601,7 +1618,7 @@ def fetch_ngt(existing_by_url):
     last_error = None
     for url in ["https://ngt48.boosty.app/", "https://ngt48.boosty.app/feeds"]:
         try:
-            htmls.append(fetch_text(url))
+            htmls.append(fetch_ngt_text(url))
         except Exception as exc:
             last_error = exc
     if not htmls:
@@ -1672,7 +1689,7 @@ def fetch_ngt(existing_by_url):
         if not needs_detail:
             continue
         try:
-            html = fetch_text(candidate["url"])
+            html = fetch_ngt_text(candidate["url"])
         except Exception as exc:
             log(f"  詳細取得失敗 {candidate['url']}: {exc}")
             continue
