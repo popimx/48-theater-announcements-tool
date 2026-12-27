@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-26T06:31:09Z",
-  "lastCheckedAt": "2026-12-26T06:31:09Z",
+  "updatedAt": "2026-12-27T06:31:09Z",
+  "lastCheckedAt": "2026-12-27T06:31:09Z",
   "items": [
+    {
+      "id": "HKT48:https://ameblo.jp/hkt48/entry-12988682436.html",
+      "group": "HKT48",
+      "category": "absence",
+      "title": "【本日の劇場公演】出演メンバー休演のお知らせ",
+      "url": "https://ameblo.jp/hkt48/entry-12988682436.html",
+      "publishedAt": "2026-12-27T06:30:00Z",
+      "publishedHasTime": true,
+      "publishedTimeDetected": false,
+      "sourceLabel": "HKT48公式ブログ（アメブロ）",
+      "body": "本日(2026年12月27日(日))の公演に出演予定でした、石松結菜は体調不良のため、大事をとり休演させていただきます。\n\n2026年12月27日(日)\n【休演】石松結菜"
+    },
     {
       "id": "NMB48:https://ameblo.jp/nmb48/entry-12988114291.html#ba95a588a044",
       "group": "NMB48",
