@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-28T06:16:24Z",
-  "lastCheckedAt": "2026-12-28T06:16:24Z",
+  "updatedAt": "2026-12-29T12:31:10Z",
+  "lastCheckedAt": "2026-12-29T12:31:10Z",
   "items": [
+    {
+      "id": "NMB48:https://ameblo.jp/nmb48/entry-12988879096.html",
+      "group": "NMB48",
+      "category": "schedule",
+      "title": "2026最終劇場公演",
+      "url": "https://ameblo.jp/nmb48/entry-12988879096.html",
+      "publishedAt": "2026-12-29T12:30:00Z",
+      "publishedHasTime": true,
+      "publishedTimeDetected": false,
+      "sourceLabel": "NMB48公式ブログ（アメブロ）",
+      "body": "12月29日(火)\n「ここにだって天使はいる」公演【池田典愛 卒業公演】\n『2026新春特別公演』に始まり、「さらば純情」公演の千秋楽を迎え、「ここにだって天使はいる」公演、10期生・11期生が出演する「無限大ノック」公演が初日を迎えることが出来ました。"
+    },
     {
       "id": "SKE48:https://ske48.co.jp/news/detail/61331",
       "group": "SKE48",
