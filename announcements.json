@@ -1,7 +1,19 @@
 {
-  "updatedAt": "2026-12-29T12:31:10Z",
-  "lastCheckedAt": "2026-12-29T12:31:10Z",
+  "updatedAt": "2026-12-30T09:31:11Z",
+  "lastCheckedAt": "2026-12-30T09:31:11Z",
   "items": [
+    {
+      "id": "STU48:https://sp.stu48.com/news/detail/24075",
+      "group": "STU48",
+      "category": "schedule",
+      "title": "STU48 2027年2月の公演スケジュール",
+      "url": "https://sp.stu48.com/news/detail/24075",
+      "publishedAt": "2026-12-30T09:31:11Z",
+      "publishedHasTime": false,
+      "publishedTimeDetected": true,
+      "sourceLabel": "STU48公式サイト",
+      "body": "2027年2月2日(金)〜18日(木)の公演スケジュールをお知らせ致します。\n\n2/2(火)\nSTU48「アイドルの夜明け」公演　18:30開演予定\n会場・広島県・STU48広島劇場（広島クラブクアトロ）\n\n2/3(水)\nSTU48 4期研究生「さあ 未来を探しに行こうか？」公演　18:30開演予定\n会場・広島県・STU48広島劇場（広島クラブクアトロ）\n\n2/18(木)\nSTU48「アイドルの夜明け」公演〜岡村梨央生誕祭〜　18:30開演予定\n会場・広島県・STU48広島劇場（広島クラブクアトロ）"
+    },
     {
       "id": "NMB48:https://ameblo.jp/nmb48/entry-12988879096.html",
       "group": "NMB48",
